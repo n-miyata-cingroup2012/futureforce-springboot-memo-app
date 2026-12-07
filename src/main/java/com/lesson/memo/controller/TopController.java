@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class TopController {
 
-    @GetMapping("/")
-    public String top() {
-        return "Top Page";
-    }
+	@GetMapping("/")
+	public String top() {
+		return "Top Page";
+	}
 }
