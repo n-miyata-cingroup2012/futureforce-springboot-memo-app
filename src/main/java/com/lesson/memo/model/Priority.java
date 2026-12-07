@@ -1,19 +1,16 @@
 package com.lesson.memo.model;
 
 public enum Priority {
-	HIGH("高"),
-	MEDIUM("中"),
-	LOW("低");
+	HIGH("高"), MEDIUM("中"), LOW("低");
 
+	private final String displayName;
 
-private final String displayName;
+	Priority(String displayName) {
+		this.displayName = displayName;
+	}
 
-Priority(String displayName) {
-	this.displayName = displayName;
-}
-
-public String getDisplayName() {
-	return displayName;
-}
+	public String getDisplayName() {
+		return displayName;
+	}
 
 }

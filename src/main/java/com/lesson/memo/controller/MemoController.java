@@ -26,125 +26,122 @@ import com.lesson.memo.repository.MemoRepository;
 @RequestMapping("/memos")
 public class MemoController {
 
-    @Autowired
-    private MemoRepository memoRepository;
-    
-//一覧画面を開く
-    @GetMapping
-    public String list(Model model) {
-        List<Memo> memos = memoRepository.findAll();
-        
-        memos.sort((a, b) ->
-        	a.getPriority().compareTo(b.getPriority())
-        );
-        
-        model.addAttribute("memos", memos);
-        return "memo-list";
-    }
+	@Autowired
+	private MemoRepository memoRepository;
 
-//    新規登録画面
-    @GetMapping("/new")
-    public String showForm(Model model) {
-        model.addAttribute("memo", new Memo());
-        model.addAttribute("priorities", Priority.values());
-        return "memo-form";
-    }
-    
-//    新規登録画面処理
-    @PostMapping("/create")
-    public String create(@ModelAttribute @Valid Memo memo,
-            BindingResult result, Model model) {
-        if (result.hasErrors()) {
-        	model.addAttribute("priorities", Priority.values());
-            return "memo-form";
-        }
+	//一覧画面を開く
+	@GetMapping
+	public String list(Model model) {
+		List<Memo> memos = memoRepository.findAll();
 
-        memo.setCreatedAt(LocalDateTime.now());
-        memo.setUpdatedAt(LocalDateTime.now());
-        memoRepository.save(memo);
-        return "redirect:/memos";
-    }
+		memos.sort((a, b) -> a.getPriority().compareTo(b.getPriority()));
 
-//    IDのメモをデータベースから取得→詳細画面に表示
-    @GetMapping("/detail/{id}")
-    public String showDetail(@PathVariable Long id, Model model,
-            HttpServletResponse response) {
-        Optional<Memo> memo = memoRepository.findById(id);
-        if (memo.isEmpty()) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            return "not-found"; // エラー画面にリダイレクト
-        }
-// メモを取り出す
-        model.addAttribute("memo", memo.get());
-        return "memo-detail";
-    }
+		model.addAttribute("memos", memos);
+		return "memo-list";
+	}
 
-    
-//    登録済のメモを編集する画面を表示する
-    @GetMapping("/edit/{id}")
-    public String showEditForm(@PathVariable Long id, Model model, HttpServletResponse response) {
-    	if (model.containsAttribute("memo")) {
-    		model.addAttribute("priorities",Priority.values());
-            return "memo-form";
-        }
-    	//見つかった場合memoをModelに登録　
-        return memoRepository.findById(id)
-                .map(memo -> {
-                    model.addAttribute("memo", memo);
-                    model.addAttribute("priorities",Priority.values());
-                    return "memo-form";
-                })
-                //見つからない場合not_foundを表示
-                .orElseGet(() -> {
-                    response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-                    return "not-found";
-                });
-    }
+	//    新規登録画面
+	@GetMapping("/new")
+	public String showForm(Model model) {
+		model.addAttribute("memo", new Memo());
+		model.addAttribute("priorities", Priority.values());
+		return "memo-form";
+	}
 
-//    既存のメモを更新(編集・保存)するための処理
-    @PostMapping("/update/{id}")
-    public String update(@PathVariable Long id,
-            @ModelAttribute @Valid Memo memo,
-            BindingResult result,
-            HttpServletResponse response,
-            RedirectAttributes redirectAttributes) {
+	//    新規登録画面処理
+	@PostMapping("/create")
+	public String create(@ModelAttribute @Valid Memo memo,
+			BindingResult result, Model model) {
+		if (result.hasErrors()) {
+			model.addAttribute("priorities", Priority.values());
+			return "memo-form";
+		}
 
-        Optional<Memo> opt = memoRepository.findById(id);
-        
-        if (opt.isEmpty()) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            return "not-found"; // エラー画面表示
-        }
+		memo.setCreatedAt(LocalDateTime.now());
+		memo.setUpdatedAt(LocalDateTime.now());
+		memoRepository.save(memo);
+		return "redirect:/memos";
+	}
 
-        Memo memoToUpdate = opt.get();
+	//    IDのメモをデータベースから取得→詳細画面に表示
+	@GetMapping("/detail/{id}")
+	public String showDetail(@PathVariable Long id, Model model,
+			HttpServletResponse response) {
+		Optional<Memo> memo = memoRepository.findById(id);
+		if (memo.isEmpty()) {
+			response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+			return "not-found"; // エラー画面にリダイレクト
+		}
+		// メモを取り出す
+		model.addAttribute("memo", memo.get());
+		return "memo-detail";
+	}
 
-        if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.memo", result);
-            redirectAttributes.addFlashAttribute("memo", memo);
-            return "redirect:/memos/edit/" + id; // editにリダイレクト
-        }
+	//    登録済のメモを編集する画面を表示する
+	@GetMapping("/edit/{id}")
+	public String showEditForm(@PathVariable Long id, Model model, HttpServletResponse response) {
+		if (model.containsAttribute("memo")) {
+			model.addAttribute("priorities", Priority.values());
+			return "memo-form";
+		}
+		//見つかった場合memoをModelに登録　
+		return memoRepository.findById(id)
+				.map(memo -> {
+					model.addAttribute("memo", memo);
+					model.addAttribute("priorities", Priority.values());
+					return "memo-form";
+				})
+				//見つからない場合not_foundを表示
+				.orElseGet(() -> {
+					response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+					return "not-found";
+				});
+	}
 
-        memoToUpdate.setTitle(memo.getTitle());
-        memoToUpdate.setContent(memo.getContent());
-        memoToUpdate.setPriority(memo.getPriority()); // 追加
-        memoToUpdate.setUpdatedAt(LocalDateTime.now());
+	//    既存のメモを更新(編集・保存)するための処理
+	@PostMapping("/update/{id}")
+	public String update(@PathVariable Long id,
+			@ModelAttribute @Valid Memo memo,
+			BindingResult result,
+			HttpServletResponse response,
+			RedirectAttributes redirectAttributes) {
 
-        memoRepository.save(memoToUpdate);
+		Optional<Memo> opt = memoRepository.findById(id);
 
-        return "redirect:/memos/detail/" + id;
-    }
+		if (opt.isEmpty()) {
+			response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+			return "not-found"; // エラー画面表示
+		}
 
-//    指定したIDのメモをデータベースから削除する処理
-    @GetMapping("/delete/{id}")
-    public String delete(@PathVariable Long id,
-        HttpServletResponse response) {
-        if (memoRepository.existsById(id)) {
-            memoRepository.deleteById(id);
-        } else {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            return "not-found";
-        }
+		Memo memoToUpdate = opt.get();
 
-        return "redirect:/memos";
-    }
+		if (result.hasErrors()) {
+			redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.memo", result);
+			redirectAttributes.addFlashAttribute("memo", memo);
+			return "redirect:/memos/edit/" + id; // editにリダイレクト
+		}
+
+		memoToUpdate.setTitle(memo.getTitle());
+		memoToUpdate.setContent(memo.getContent());
+		memoToUpdate.setPriority(memo.getPriority()); // 追加
+		memoToUpdate.setUpdatedAt(LocalDateTime.now());
+
+		memoRepository.save(memoToUpdate);
+
+		return "redirect:/memos/detail/" + id;
+	}
+
+	//    指定したIDのメモをデータベースから削除する処理
+	@GetMapping("/delete/{id}")
+	public String delete(@PathVariable Long id,
+			HttpServletResponse response) {
+		if (memoRepository.existsById(id)) {
+			memoRepository.deleteById(id);
+		} else {
+			response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+			return "not-found";
+		}
+
+		return "redirect:/memos";
+	}
 }
