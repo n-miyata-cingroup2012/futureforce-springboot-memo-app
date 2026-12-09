@@ -17,7 +17,15 @@
                 <i class="ri-add-circle-line"></i> 新規メモ
             </a>
         </div>
-
+		<!--検索フォーム-->
+		<form th:action="@{/memos/search}" method="get">
+			<input
+				type="text"
+				name="keyword"
+				th:value="${keyword}"
+				placeholder="キーワードを入力してください">
+			<button type="submit" class="btn btn-primary">検索</button>
+		</form>
         <div class="notes-grid">
             <div class="note-card" th:each="memo : ${memos}">
                 <div class="note-card-header">
