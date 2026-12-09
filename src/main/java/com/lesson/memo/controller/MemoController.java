@@ -30,6 +30,16 @@ public class MemoController {
 	@Autowired
 	private MemoRepository memoRepository;
 
+	//一覧画面を開く
+	@GetMapping
+	public String list(Model model) {
+		List<Memo> memos = memoRepository.findAll();
+
+		memos.sort((a, b) -> a.getPriority().compareTo(b.getPriority()));
+
+		model.addAttribute("memos", memos);
+		return "memo-list";
+	}
 
 	//    新規登録画面
 	@GetMapping("/new")
