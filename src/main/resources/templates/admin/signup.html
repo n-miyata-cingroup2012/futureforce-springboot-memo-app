@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>管理者登録</title>
+</head>
+<body>
+
+    <h1>管理者登録</h1>
+
+    <form th:action="@{/admin/signup}"
+          th:object="${admin}"
+          method="post">
+
+        <div>
+            <label>姓</label>
+            <input type="text" th:field="*{lastName}" required>
+        </div>
+
+        <div>
+            <label>名</label>
+            <input type="text" th:field="*{firstName}" required>
+        </div>
+
+        <div>
+            <label>メールアドレス</label>
+            <input type="email" th:field="*{email}" required>
+        </div>
+
+        <div>
+            <label>パスワード</label>
+            <input type="password" th:field="*{password}" required>
+        </div>
+
+        <button type="submit">登録</button>
+
+    </form>
+
+    <p>
+        すでに登録済みの方は
+        <a th:href="@{/admin/signin}">ログイン</a>
+    </p>
+
+</body>
+</html>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 
@@ -10,51 +11,100 @@
 </head>
 
 <body>
+
     <div class="container">
+
         <div class="header">
+
             <h1 class="app-title">メモ一覧</h1>
-            <a th:href="@{/memos/new}" class="btn btn-primary">
-                <i class="ri-add-circle-line"></i> 新規メモ
-            </a>
+
+            <div style="display: flex; gap: 10px; align-items: center;">
+
+                <a th:href="@{/memos/new}" class="btn btn-primary">
+                    <i class="ri-add-circle-line"></i> 新規メモ
+                </a>
+
+                <!-- ログアウト -->
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-danger">
+                        ログアウト
+                    </button>
+                </form>
+
+            </div>
+
         </div>
-		<!--検索フォーム-->
-		<form th:action="@{/memos/search}" method="get">
-			<input
-				type="text"
-				name="keyword"
-				th:value="${keyword}"
-				placeholder="キーワードを入力してください">
-			<button type="submit" class="btn btn-primary">検索</button>
-		</form>
+
+        <!--検索フォーム-->
+        <form th:action="@{/memos/search}" method="get">
+
+            <input
+                type="text"
+                name="keyword"
+                th:value="${keyword}"
+                placeholder="キーワードを入力してください">
+
+            <button type="submit" class="btn btn-primary">検索</button>
+
+        </form>
+
         <div class="notes-grid">
+
             <div class="note-card" th:each="memo : ${memos}">
+
                 <div class="note-card-header">
+
                     <h3 class="note-card-title" th:text="${memo.title}">タイトル</h3>
-					<!--優先度-->
-					<span class="note-badge" th:classappend="${memo.priority.name().toLowerCase()}"
-														th:text="${memo.priority.displayName}">優先度</span>
+
+                    <!--優先度-->
+                    <span class="note-badge"
+                          th:classappend="${memo.priority.name().toLowerCase()}"
+                          th:text="${memo.priority.displayName}">優先度</span>
+
                 </div>
+
                 <div class="note-card-content">
+
                     <p class="note-card-text" th:text="${memo.content}">内容</p>
+
                 </div>
+
                 <div class="note-card-footer">
-                    <p class="note-date" th:text="${#temporals.format(memo.createdAt, 'yyyy/MM/dd HH:mm')}">日付</p>
+
+                    <p class="note-date"
+                       th:text="${#temporals.format(memo.createdAt, 'yyyy/MM/dd HH:mm')}">日付</p>
+
                     <div class="note-actions">
-                        <a th:href="@{|/memos/detail/${memo.id}|}" class="btn btn-primary">詳細</a>
-                        <a th:href="@{|/memos/delete/${memo.id}|}" class="btn btn-danger">
+
+                        <a th:href="@{|/memos/detail/${memo.id}|}"
+                           class="btn btn-primary">詳細</a>
+
+                        <a th:href="@{|/memos/delete/${memo.id}|}"
+                           class="btn btn-danger">
                             削除
                         </a>
+
                     </div>
+
                 </div>
+
             </div>
+
         </div>
 
         <div th:if="${memos.isEmpty()}" class="empty-state">
-            <p>メモがありません</p>
-            <a th:href="@{/memos/new}" class="btn btn-primary">新しいメモを作成</a>
-        </div>
-    </div>
-    <script th:src="@{/js/common.js}"></script>
-</body>
 
+            <p>メモがありません</p>
+
+            <a th:href="@{/memos/new}" class="btn btn-primary">
+                新しいメモを作成
+            </a>
+
+        </div>
+
+    </div>
+
+    <script th:src="@{/js/common.js}"></script>
+
+</body>
 </html>
